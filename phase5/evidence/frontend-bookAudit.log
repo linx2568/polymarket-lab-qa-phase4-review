@@ -1,0 +1,28 @@
+bun test v1.5.0 (9749a871a)
+
+web\src\__tests__\bookAudit.test.ts:
+(pass) computeBookAuditDegrade（TEST DATA ONLY：skipped 是 executed 的子集） > 真实 VPS 样本：分母是 executed 而非 executed+skipped，严格数 = executed-skipped [0.31ms]
+(pass) computeBookAuditDegrade（TEST DATA ONLY：skipped 是 executed 的子集） > 100% 顶档降级：比例 1、严格 0、判为 full_degraded 而非 watch [0.03ms]
+(pass) computeBookAuditDegrade（TEST DATA ONLY：skipped 是 executed 的子集） > 全严格比对：0% 降级、严格数等于总比对数 [0.02ms]
+(pass) computeBookAuditDegrade（TEST DATA ONLY：skipped 是 executed 的子集） > 阈值边界：25% 进入 watch，低于 25% 为 normal [0.87ms]
+(pass) computeBookAuditDegrade（TEST DATA ONLY：skipped 是 executed 的子集） > 内部错误优先标 error，但仍给出正确降级比例 [0.18ms]
+(pass) computeBookAuditDegrade（TEST DATA ONLY：skipped 是 executed 的子集） > 计数矛盾（skipped > executed 或负数）：判 invalid 且不输出假比例或负严格数 [0.08ms]
+(pass) computeBookAuditDegrade（TEST DATA ONLY：skipped 是 executed 的子集） > 缺失与非有限值不冒充 0；0 样本判 empty [0.05ms]
+(pass) D8 审计口径（TEST DATA ONLY：deferred/failed 不进入降级率分母） > deferred 独立于 degradeRate，degraded/executed 保持 D1 口径 [0.06ms]
+(pass) D8 审计口径（TEST DATA ONLY：deferred/failed 不进入降级率分母） > 只有 deferred/failed 时零分母不产生 NaN：ratio=null，deferredRate 正确 [0.03ms]
+(pass) D8 审计口径（TEST DATA ONLY：deferred/failed 不进入降级率分母） > 全零空样本：attempted=0/executed=0 时两个率均为 null，判 empty [0.02ms]
+(pass) D8 审计口径（TEST DATA ONLY：deferred/failed 不进入降级率分母） > 计数矛盾与负值判 invalid：attempted 必须等于 executed+deferred+failed [0.03ms]
+(pass) D8 审计口径（TEST DATA ONLY：deferred/failed 不进入降级率分母） > failed>0 优先标 error，deferred 仍不改变降级率 [0.02ms]
+(pass) D8 审计口径（TEST DATA ONLY：deferred/failed 不进入降级率分母） > 前端摘要分别展示审计尝试/延后/失败与重锚事件次数/溢出丢弃条数 [0.12ms]
+(pass) D8 审计口径（TEST DATA ONLY：deferred/failed 不进入降级率分母） > 空样本/异常/旧服务端缺字段时摘要显示 — 而不伪造 0 或负比例 [0.23ms]
+(pass) D8-R1/R4/R7 审计生命周期、饥饿与兼容字段（TEST DATA ONLY） > inFlight>0 不计入终态分区，也不会被误判 invalid [0.05ms]
+(pass) D8-R1/R4/R7 审计生命周期、饥饿与兼容字段（TEST DATA ONLY） > 只有 inFlight 尚无终态时判 empty（无样本），不判 invalid [0.05ms]
+(pass) D8-R1/R4/R7 审计生命周期、饥饿与兼容字段（TEST DATA ONLY） > 持续延后且 executed=0 时显示 starved，不伪装成 empty/normal；ratio 仍 null [0.04ms]
+(pass) D8-R1/R4/R7 审计生命周期、饥饿与兼容字段（TEST DATA ONLY） > 饥饿字段矛盾、负值或非法值判 invalid，不输出假比例 [0.04ms]
+(pass) D8-R1/R4/R7 审计生命周期、饥饿与兼容字段（TEST DATA ONLY） > 旧服务端缺 inFlight/starved 字段显示 —，不伪造 0 也不 invalid [0.07ms]
+(pass) D8-R1/R4/R7 审计生命周期、饥饿与兼容字段（TEST DATA ONLY） > 摘要展示在途与饥饿资产；旧 resyncDropped 混合字段不冒充精确字段 [0.03ms]
+
+ 20 pass
+ 0 fail
+ 92 expect() calls
+Ran 20 tests across 1 file. [22.00ms]

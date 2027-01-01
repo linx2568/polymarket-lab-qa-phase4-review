@@ -1,0 +1,136 @@
+bun test v1.5.0 (9749a871a)
+
+web\src\metricDefinitions.test.ts:
+(pass) metricDefinitions（ADR-050 唯一标签与格式化） > PF 三态：只有 state=no_loss 才给 ∞，旧响应缺 state 且 null 给 — [0.24ms]
+(pass) metricDefinitions（ADR-050 唯一标签与格式化） > null 一律显示 —，真实 0 显示 0.00（不伪造也不抹平 0） [0.19ms]
+(pass) metricDefinitions（ADR-050 唯一标签与格式化） > p 值与时长格式化规则 [0.15ms]
+(pass) metricDefinitions（ADR-050 唯一标签与格式化） > 后端枚举/reason 文案映射不依赖前端阈值 [1.62ms]
+
+web\src\__tests__\backoff.test.ts:
+(pass) nextBackoffMs > attempt <= 0 表示无需退避 [0.19ms]
+(pass) nextBackoffMs > 带 jitter 时落在 [base * 0.5, base] 闭区间 [1.67ms]
+(pass) nextBackoffMs > 延迟有上限，不会无限增长 [0.21ms]
+(pass) nextBackoffMs > 非有限 attempt 不放行 [0.03ms]
+
+web\src\__tests__\backtestStrategies.test.ts:
+(pass) buildStrategyOptions > manifest 有 3 项时给出 3 个真实选项 [0.32ms]
+(pass) buildStrategyOptions > manifest 缺失或为空时进入不可用态（不回退硬编码策略） [0.07ms]
+(pass) buildStrategyOptions > 清单里只有 1 项时也只给 1 个选项 [0.04ms]
+(pass) buildAxisOptions > 轴参数来自所选策略的 sweepable + 执行参数 [0.15ms]
+(pass) buildAxisOptions > 选中 twap_fair_calm 时三条稳态参数都可选 [0.05ms]
+(pass) buildAxisOptions > 清单为空时只留执行参数，不会编造策略参数 [0.02ms]
+(pass) defaultValuesForParam / defaultAxesForStrategy > 建议值围绕 manifest 默认值生成 [0.29ms]
+(pass) defaultValuesForParam / defaultAxesForStrategy > tEndS 建议值不会越过 300 秒上限 [0.09ms]
+(pass) defaultValuesForParam / defaultAxesForStrategy > D3：15m 网格建议围绕 15m 默认 720/894 生成且不越过 900s 窗口上限 [0.25ms]
+(pass) defaultValuesForParam / defaultAxesForStrategy > 未知参数退回 manifest 默认值，不编造数字 [0.04ms]
+(pass) defaultValuesForParam / defaultAxesForStrategy > 默认轴：twap_fair = minEdge × tStartS，calm 优先暴露稳态参数 [0.12ms]
+(pass) defaultValuesForParam / defaultAxesForStrategy > 清单缺失时默认轴退回执行参数 [0.07ms]
+(pass) strategyLabel > 优先使用清单显示名 [0.07ms]
+(pass) groupStrategyOptions（M4 core / variant / control） > 三段固定顺序，跳过空组，未知/缺省 group 归入 variant [0.21ms]
+(pass) groupStrategyOptions（M4 core / variant / control） > 全部缺省 group 时只返回 variant 一段 [0.06ms]
+(pass) groupStrategyOptions（M4 core / variant / control） > 空清单不分组 [0.02ms]
+
+web\src\__tests__\backtestTimeframeSwitch.test.ts:
+(pass) datasetsForTimeframe > 周期切换后的旧响应（5m 数据配 15m 当前周期）被拒绝，不用旧清单推导默认轴 [0.10ms]
+(pass) datasetsForTimeframe > 匹配周期响应通过，15m 响应带 15m 清单 [0.02ms]
+(pass) datasetsForTimeframe > 旧 runner 缺省 timeframe 字段按 5m 处理，不冒充 15m [0.02ms]
+(pass) shouldResetAxesOnTimeframeSwitch > 周期发生切换（5m→15m 或 15m→5m）时即使策略 id 不变也重置默认轴 [0.02ms]
+(pass) shouldResetAxesOnTimeframeSwitch > 同周期后台刷新 datasets（如 15s 轮询）不覆盖用户手改的网格取值 [0.01ms]
+(pass) shouldResetAxesOnTimeframeSwitch > 初始尚未应用过默认轴时由首次策略选定分支处理，不重复触发 [0.01ms]
+
+web\src\__tests__\bookAudit.test.ts:
+(pass) computeBookAuditDegrade（TEST DATA ONLY：skipped 是 executed 的子集） > 真实 VPS 样本：分母是 executed 而非 executed+skipped，严格数 = executed-skipped [0.20ms]
+(pass) computeBookAuditDegrade（TEST DATA ONLY：skipped 是 executed 的子集） > 100% 顶档降级：比例 1、严格 0、判为 full_degraded 而非 watch [0.02ms]
+(pass) computeBookAuditDegrade（TEST DATA ONLY：skipped 是 executed 的子集） > 全严格比对：0% 降级、严格数等于总比对数 [0.02ms]
+(pass) computeBookAuditDegrade（TEST DATA ONLY：skipped 是 executed 的子集） > 阈值边界：25% 进入 watch，低于 25% 为 normal [0.04ms]
+(pass) computeBookAuditDegrade（TEST DATA ONLY：skipped 是 executed 的子集） > 内部错误优先标 error，但仍给出正确降级比例 [0.03ms]
+(pass) computeBookAuditDegrade（TEST DATA ONLY：skipped 是 executed 的子集） > 计数矛盾（skipped > executed 或负数）：判 invalid 且不输出假比例或负严格数 [0.04ms]
+(pass) computeBookAuditDegrade（TEST DATA ONLY：skipped 是 executed 的子集） > 缺失与非有限值不冒充 0；0 样本判 empty [0.03ms]
+(pass) D8 审计口径（TEST DATA ONLY：deferred/failed 不进入降级率分母） > deferred 独立于 degradeRate，degraded/executed 保持 D1 口径 [0.03ms]
+(pass) D8 审计口径（TEST DATA ONLY：deferred/failed 不进入降级率分母） > 只有 deferred/failed 时零分母不产生 NaN：ratio=null，deferredRate 正确 [0.02ms]
+(pass) D8 审计口径（TEST DATA ONLY：deferred/failed 不进入降级率分母） > 全零空样本：attempted=0/executed=0 时两个率均为 null，判 empty [0.02ms]
+(pass) D8 审计口径（TEST DATA ONLY：deferred/failed 不进入降级率分母） > 计数矛盾与负值判 invalid：attempted 必须等于 executed+deferred+failed [0.04ms]
+(pass) D8 审计口径（TEST DATA ONLY：deferred/failed 不进入降级率分母） > failed>0 优先标 error，deferred 仍不改变降级率 [0.02ms]
+(pass) D8 审计口径（TEST DATA ONLY：deferred/failed 不进入降级率分母） > 前端摘要分别展示审计尝试/延后/失败与重锚事件次数/溢出丢弃条数 [0.09ms]
+(pass) D8 审计口径（TEST DATA ONLY：deferred/failed 不进入降级率分母） > 空样本/异常/旧服务端缺字段时摘要显示 — 而不伪造 0 或负比例 [0.29ms]
+(pass) D8-R1/R4/R7 审计生命周期、饥饿与兼容字段（TEST DATA ONLY） > inFlight>0 不计入终态分区，也不会被误判 invalid [0.12ms]
+(pass) D8-R1/R4/R7 审计生命周期、饥饿与兼容字段（TEST DATA ONLY） > 只有 inFlight 尚无终态时判 empty（无样本），不判 invalid [0.06ms]
+(pass) D8-R1/R4/R7 审计生命周期、饥饿与兼容字段（TEST DATA ONLY） > 持续延后且 executed=0 时显示 starved，不伪装成 empty/normal；ratio 仍 null [0.08ms]
+(pass) D8-R1/R4/R7 审计生命周期、饥饿与兼容字段（TEST DATA ONLY） > 饥饿字段矛盾、负值或非法值判 invalid，不输出假比例 [0.09ms]
+(pass) D8-R1/R4/R7 审计生命周期、饥饿与兼容字段（TEST DATA ONLY） > 旧服务端缺 inFlight/starved 字段显示 —，不伪造 0 也不 invalid [0.13ms]
+(pass) D8-R1/R4/R7 审计生命周期、饥饿与兼容字段（TEST DATA ONLY） > 摘要展示在途与饥饿资产；旧 resyncDropped 混合字段不冒充精确字段 [0.06ms]
+
+web\src\__tests__\format.test.ts:
+(pass) 价格 / 概率格式化 > tickDigits 由 tickSize 推导，越界回退 2 位 [0.15ms]
+(pass) 价格 / 概率格式化 > formatPrice / formatMid 按 tick 精度输出 [0.08ms]
+(pass) 价格 / 概率格式化 > formatProbability 缺失值给 — 而不是 0% [0.07ms]
+(pass) 价格 / 概率格式化 > formatPercent 区分 0 / 极小正数 / 负数 [0.10ms]
+(pass) 价格 / 概率格式化 > formatUsd / formatSignedUsd 的方向号 [0.22ms]
+(pass) 价格 / 概率格式化 > formatSize 保留两位小数 [0.07ms]
+(pass) 时间格式化 > formatCountdown 向上取整且不为负 [0.12ms]
+(pass) 时间格式化 > formatClock 缺失值给 — [0.22ms]
+(pass) 时间格式化 > formatWindowRange 用 en dash 连接两端时钟 [0.27ms]
+(pass) 时间格式化 > formatAge 秒 / 分秒分段 [0.21ms]
+(pass) 其它纯函数 > formatBytes 使用二进制单位 [0.13ms]
+(pass) 其它纯函数 > clamp 夹在区间内 [0.05ms]
+
+web\src\__tests__\localRecovery.test.ts:
+(pass) localRecovery（重启前端恢复防过早 reload） > 前端端口未监听时不允许 reload [0.07ms]
+(pass) localRecovery（重启前端恢复防过早 reload） > 响应仍来自重启前的旧 Vite PID 时，即使经过很久也不允许 reload [0.02ms]
+(pass) localRecovery（重启前端恢复防过早 reload） > 响应来自新 PID（前端进程确实已更换）且正在监听时允许 reload [0.02ms]
+(pass) localRecovery（重启前端恢复防过早 reload） > 拿不到旧 PID 或响应缺 PID 的兼容回退路径需过最小宽限期才允许 reload [0.05ms]
+(pass) localRecovery（重启前端恢复防过早 reload） > 异常或空状态对象不允许 reload [0.03ms]
+
+web\src\__tests__\runnerRestartConfirm.test.ts:
+(pass) runnerRestartConfirm（D2 二次确认契约） > 弹窗未显示运行任务警告时首次提交 confirmInterrupt=false（给 409 二次确认留通道） [0.07ms]
+(pass) runnerRestartConfirm（D2 二次确认契约） > 弹窗已向用户展示具体运行任务警告后点击确认才声明 confirmInterrupt=true [0.01ms]
+(pass) runnerRestartConfirm（D2 二次确认契约） > 409 + requiresConfirmation 且未发送 confirmInterrupt 时要求重新确认（不判为失败、不判为重成功） [0.07ms]
+(pass) runnerRestartConfirm（D2 二次确认契约） > 已发送 confirmInterrupt=true 仍收到 409 时直接失败报错，不循环重弹确认框 [0.03ms]
+(pass) runnerRestartConfirm（D2 二次确认契约） > 200 且 ok=true 判定重启成功并透出后端 message [0.02ms]
+(pass) runnerRestartConfirm（D2 二次确认契约） > 500/400/空响应等错误原样反馈 HTTP 状态或 error 文案 [0.05ms]
+
+web\src\__tests__\shadowEquity.test.ts:
+(pass) shadowEquity > builds cumulative pnl and underwater drawdown from a zero baseline [0.26ms]
+(pass) shadowEquity > empty input stays empty (null drawdown, no fabricated points) [0.02ms]
+(pass) shadowEquity > stable tie-break by windowStartMs then side rank [0.05ms]
+(pass) shadowEquity > domain always contains zero and ticks are monotonic [0.15ms]
+(pass) shadowEquity > zero-only domain has readable fallback and digits [0.03ms]
+
+web\src\__tests__\shadowGroups.test.ts:
+(pass) shadowGroups（ADR-052 D7） > 旧版服务端无 group 字段时按 D7 映射回退 [0.16ms]
+(pass) shadowGroups（ADR-052 D7） > 服务端 group 优先；非法/未知安全回退 variant [0.04ms]
+(pass) shadowGroups（ADR-052 D7） > groupShadowStrategies 按 core → variant → control 分桶并保留输入顺序 [0.11ms]
+(pass) shadowGroups（ADR-052 D7） > 16 策略分组计数为 core 6 / variant 8 / control 2 [0.12ms]
+(pass) shadowGroups（ADR-052 D7） > M4 优先读取服务端 strategy.group / strategy.timeframe，顶层与映射仅兜底 [0.32ms]
+(pass) shadowGroups（ADR-052 D7） > 默认只展开 core；control 带「零信息对照」标签 [0.11ms]
+
+web\src\__tests__\shadowQuery.test.ts:
+(pass) buildShadowQuery > 默认瘦身轮询只带 timeframe + compact [0.29ms]
+(pass) buildShadowQuery > 按需开关只在启用时出现，顺序固定 [0.09ms]
+(pass) buildShadowQuery > 非 compact 不写 compact 也不写按需开关 [0.04ms]
+(pass) normalizeWindowExecution > 稀疏条目按 strategyId 回填身份块，缺省字段显式为 null [0.21ms]
+(pass) normalizeWindowExecution > 无元数据时用 strategyId 兜底名称，不伪造策略名 [0.03ms]
+(pass) mergeShadowState > 瘦身响应省略 windows / recentTrades 时保留上一份 [0.50ms]
+(pass) mergeShadowState > 响应带 windows 时按新数据归一化覆盖 [0.09ms]
+(pass) applyHeavyShadowParts > 只覆盖 windows 与 recentTrades，账本计数保持基础轮询口径 [0.16ms]
+(pass) applyHeavyShadowParts > 重量级响应未带 windows 时不清空已有矩阵 [0.06ms]
+
+web\src\__tests__\shadowText.test.ts:
+(pass) shadowStrategyShortName > 旧 3 策略短名保持兼容 [0.06ms]
+(pass) shadowStrategyShortName > 13 条新增策略均有紧凑短名 [0.11ms]
+(pass) shadowStrategyShortName > 未知 id 安全回退到服务端名称，名称缺失再回退 id / 未知策略 [0.04ms]
+
+web\src\__tests__\timeframe.test.ts:
+(pass) timeframe helpers > normalizeTimeframe 只接受 5m / 15m（忽略大小写和空白） [0.10ms]
+(pass) timeframe helpers > timeframeFromSearch 读取 ?tf=15m 并拒绝非法值 [0.05ms]
+(pass) timeframe helpers > resolveInitialTimeframe 优先级：URL > localStorage > 缺省 5m [0.10ms]
+(pass) timeframe helpers > resolveInitialTimeframe 在 storage 抛错时安全回退 5m [0.06ms]
+(pass) timeframe helpers > buildTimeframeSearch 同步 ?tf=15m 并保留其它参数；5m 删除 tf [0.07ms]
+(pass) timeframe helpers > 周期标签与时长映射 5m / 15m [0.06ms]
+(pass) timeframe helpers > TimeRail 10 等分刻度：5m→30s / 15m→90s [0.08ms]
+(pass) timeframe helpers > 窗口时长标签由起止时间动态推导 [0.04ms]
+
+ 104 pass
+ 0 fail
+ 525 expect() calls
+Ran 104 tests across 13 files. [60.00ms]

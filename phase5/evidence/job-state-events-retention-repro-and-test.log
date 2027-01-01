@@ -1,0 +1,4 @@
+PASS phase4 DDL conflict repro (delete job blocked by append-only trigger) — phase4 DDL delete expired job rejected as designed-conflict: job_state_events is append-only
+PASS phase5 DDL controlled retention + protections + tombstone phases — old repro ok; expired cleaned (2 jobs/6 events), unexpired/queued/saved protected, old instance cleanup ok, tombstone phases ok
+PASS phase5 DDL crash recovery (os._exit before COMMIT) + idempotent rerun — child os._exit before COMMIT rolled back cleanly; rerun cleaned once; rerun2 idempotent
+SUMMARY: 3 pass / 0 fail

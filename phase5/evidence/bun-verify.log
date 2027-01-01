@@ -1,0 +1,776 @@
+$ bun scripts/verify.ts
+verify：仓库 <LOCAL_REPO_ROOT>｜平台 win32｜Bun 1.5.0
+
+=== [1] 策略 manifest 单一源校验（zig build strategy-manifest + git diff） ===
+✓ [1] 策略 manifest 单一源校验（zig build strategy-manifest + git diff） → 通过（454ms）
+
+=== [2] Zig 格式化检查（zig fmt --check） ===
+✓ [2] Zig 格式化检查（zig fmt --check） → 通过（100ms）
+
+=== [3] Bun 格式化检查（bun fmt --check） ===
+All 83 files are formatted.
+✓ [3] Bun 格式化检查（bun fmt --check） → 通过（54ms）
+
+=== [4] TypeScript 类型检查（bun check） ===
+✓ No type errors in 53 files [121.45ms]
+✓ [4] TypeScript 类型检查（bun check） → 通过（159ms）
+
+=== [5] Lint（bun lint --no-script） ===
+✓ No problems in 59 files [18.48ms]
+✓ [5] Lint（bun lint --no-script） → 通过（39ms）
+
+=== [6] Zig 测试收集核验（scripts/check-zig-test-collection.ts） ===
+Zig 测试收集核验：入口 src/tests.zig 可达 43 个文件；40 个含测试文件 / 250 条 test 声明可达。
+✓ 全部含测试 Zig 文件均从 src/tests.zig 可达（包含四条策略模块）。
+✓ [6] Zig 测试收集核验（scripts/check-zig-test-collection.ts） → 通过（71ms）｜全部含测试 Zig 文件从 src/tests.zig 传递可达
+
+=== [7] Zig 单元测试 Debug（zig build test --summary all） ===
+Build Summary: 5/5 steps succeeded
+test success
++- run test cached
+   +- compile test debug native cached 43ms MaxRSS:17M
+      +- run exe gen_build_info (build_options.zig) success 431ms
+         +- compile exe gen_build_info fast native cached 44ms MaxRSS:17M
+
+✓ [7] Zig 单元测试 Debug（zig build test --summary all） → 通过（668ms）
+
+=== [8] Zig 单元测试 ReleaseFast（zig build test -Doptimize=ReleaseFast --summary all） ===
+Build Summary: 5/5 steps succeeded
+test success
++- run test cached
+   +- compile test fast native cached 36ms MaxRSS:17M
+      +- run exe gen_build_info (build_options.zig) success 467ms
+         +- compile exe gen_build_info fast native cached 37ms MaxRSS:17M
+
+✓ [8] Zig 单元测试 ReleaseFast（zig build test -Doptimize=ReleaseFast --summary all） → 通过（681ms）
+
+=== [9] 前端单测（bun test web/src） ===
+bun test v1.5.0 (9749a871a)
+
+web\src\metricDefinitions.test.ts:
+(pass) metricDefinitions（ADR-050 唯一标签与格式化） > PF 三态：只有 state=no_loss 才给 ∞，旧响应缺 state 且 null 给 — [0.26ms]
+(pass) metricDefinitions（ADR-050 唯一标签与格式化） > null 一律显示 —，真实 0 显示 0.00（不伪造也不抹平 0） [0.25ms]
+(pass) metricDefinitions（ADR-050 唯一标签与格式化） > p 值与时长格式化规则 [0.22ms]
+(pass) metricDefinitions（ADR-050 唯一标签与格式化） > 后端枚举/reason 文案映射不依赖前端阈值 [1.66ms]
+
+web\src\__tests__\backoff.test.ts:
+(pass) nextBackoffMs > attempt <= 0 表示无需退避 [0.09ms]
+(pass) nextBackoffMs > 带 jitter 时落在 [base * 0.5, base] 闭区间 [1.39ms]
+(pass) nextBackoffMs > 延迟有上限，不会无限增长 [0.26ms]
+(pass) nextBackoffMs > 非有限 attempt 不放行 [0.03ms]
+
+web\src\__tests__\backtestStrategies.test.ts:
+(pass) buildStrategyOptions > manifest 有 3 项时给出 3 个真实选项 [0.38ms]
+(pass) buildStrategyOptions > manifest 缺失或为空时进入不可用态（不回退硬编码策略） [0.06ms]
+(pass) buildStrategyOptions > 清单里只有 1 项时也只给 1 个选项 [0.04ms]
+(pass) buildAxisOptions > 轴参数来自所选策略的 sweepable + 执行参数 [0.20ms]
+(pass) buildAxisOptions > 选中 twap_fair_calm 时三条稳态参数都可选 [0.07ms]
+(pass) buildAxisOptions > 清单为空时只留执行参数，不会编造策略参数 [0.04ms]
+(pass) defaultValuesForParam / defaultAxesForStrategy > 建议值围绕 manifest 默认值生成 [0.30ms]
+(pass) defaultValuesForParam / defaultAxesForStrategy > tEndS 建议值不会越过 300 秒上限 [0.14ms]
+(pass) defaultValuesForParam / defaultAxesForStrategy > D3：15m 网格建议围绕 15m 默认 720/894 生成且不越过 900s 窗口上限 [0.47ms]
+(pass) defaultValuesForParam / defaultAxesForStrategy > 未知参数退回 manifest 默认值，不编造数字 [0.07ms]
+(pass) defaultValuesForParam / defaultAxesForStrategy > 默认轴：twap_fair = minEdge × tStartS，calm 优先暴露稳态参数 [0.23ms]
+(pass) defaultValuesForParam / defaultAxesForStrategy > 清单缺失时默认轴退回执行参数 [0.13ms]
+(pass) strategyLabel > 优先使用清单显示名 [0.16ms]
+(pass) groupStrategyOptions（M4 core / variant / control） > 三段固定顺序，跳过空组，未知/缺省 group 归入 variant [1.04ms]
+(pass) groupStrategyOptions（M4 core / variant / control） > 全部缺省 group 时只返回 variant 一段 [0.15ms]
+(pass) groupStrategyOptions（M4 core / variant / control） > 空清单不分组 [0.05ms]
+
+web\src\__tests__\backtestTimeframeSwitch.test.ts:
+(pass) datasetsForTimeframe > 周期切换后的旧响应（5m 数据配 15m 当前周期）被拒绝，不用旧清单推导默认轴 [0.35ms]
+(pass) datasetsForTimeframe > 匹配周期响应通过，15m 响应带 15m 清单 [0.05ms]
+(pass) datasetsForTimeframe > 旧 runner 缺省 timeframe 字段按 5m 处理，不冒充 15m [0.06ms]
+(pass) shouldResetAxesOnTimeframeSwitch > 周期发生切换（5m→15m 或 15m→5m）时即使策略 id 不变也重置默认轴 [0.05ms]
+(pass) shouldResetAxesOnTimeframeSwitch > 同周期后台刷新 datasets（如 15s 轮询）不覆盖用户手改的网格取值 [0.03ms]
+(pass) shouldResetAxesOnTimeframeSwitch > 初始尚未应用过默认轴时由首次策略选定分支处理，不重复触发 [0.01ms]
+
+web\src\__tests__\bookAudit.test.ts:
+(pass) computeBookAuditDegrade（TEST DATA ONLY：skipped 是 executed 的子集） > 真实 VPS 样本：分母是 executed 而非 executed+skipped，严格数 = executed-skipped [0.55ms]
+(pass) computeBookAuditDegrade（TEST DATA ONLY：skipped 是 executed 的子集） > 100% 顶档降级：比例 1、严格 0、判为 full_degraded 而非 watch [0.07ms]
+(pass) computeBookAuditDegrade（TEST DATA ONLY：skipped 是 executed 的子集） > 全严格比对：0% 降级、严格数等于总比对数 [0.03ms]
+(pass) computeBookAuditDegrade（TEST DATA ONLY：skipped 是 executed 的子集） > 阈值边界：25% 进入 watch，低于 25% 为 normal [0.26ms]
+(pass) computeBookAuditDegrade（TEST DATA ONLY：skipped 是 executed 的子集） > 内部错误优先标 error，但仍给出正确降级比例 [0.08ms]
+(pass) computeBookAuditDegrade（TEST DATA ONLY：skipped 是 executed 的子集） > 计数矛盾（skipped > executed 或负数）：判 invalid 且不输出假比例或负严格数 [0.10ms]
+(pass) computeBookAuditDegrade（TEST DATA ONLY：skipped 是 executed 的子集） > 缺失与非有限值不冒充 0；0 样本判 empty [0.06ms]
+(pass) D8 审计口径（TEST DATA ONLY：deferred/failed 不进入降级率分母） > deferred 独立于 degradeRate，degraded/executed 保持 D1 口径 [0.06ms]
+(pass) D8 审计口径（TEST DATA ONLY：deferred/failed 不进入降级率分母） > 只有 deferred/failed 时零分母不产生 NaN：ratio=null，deferredRate 正确 [0.04ms]
+(pass) D8 审计口径（TEST DATA ONLY：deferred/failed 不进入降级率分母） > 全零空样本：attempted=0/executed=0 时两个率均为 null，判 empty [0.05ms]
+(pass) D8 审计口径（TEST DATA ONLY：deferred/failed 不进入降级率分母） > 计数矛盾与负值判 invalid：attempted 必须等于 executed+deferred+failed [0.06ms]
+(pass) D8 审计口径（TEST DATA ONLY：deferred/failed 不进入降级率分母） > failed>0 优先标 error，deferred 仍不改变降级率 [0.03ms]
+(pass) D8 审计口径（TEST DATA ONLY：deferred/failed 不进入降级率分母） > 前端摘要分别展示审计尝试/延后/失败与重锚事件次数/溢出丢弃条数 [0.34ms]
+(pass) D8 审计口径（TEST DATA ONLY：deferred/failed 不进入降级率分母） > 空样本/异常/旧服务端缺字段时摘要显示 — 而不伪造 0 或负比例 [0.63ms]
+(pass) D8-R1/R4/R7 审计生命周期、饥饿与兼容字段（TEST DATA ONLY） > inFlight>0 不计入终态分区，也不会被误判 invalid [0.16ms]
+(pass) D8-R1/R4/R7 审计生命周期、饥饿与兼容字段（TEST DATA ONLY） > 只有 inFlight 尚无终态时判 empty（无样本），不判 invalid [0.08ms]
+(pass) D8-R1/R4/R7 审计生命周期、饥饿与兼容字段（TEST DATA ONLY） > 持续延后且 executed=0 时显示 starved，不伪装成 empty/normal；ratio 仍 null [0.09ms]
+(pass) D8-R1/R4/R7 审计生命周期、饥饿与兼容字段（TEST DATA ONLY） > 饥饿字段矛盾、负值或非法值判 invalid，不输出假比例 [0.08ms]
+(pass) D8-R1/R4/R7 审计生命周期、饥饿与兼容字段（TEST DATA ONLY） > 旧服务端缺 inFlight/starved 字段显示 —，不伪造 0 也不 invalid [0.11ms]
+(pass) D8-R1/R4/R7 审计生命周期、饥饿与兼容字段（TEST DATA ONLY） > 摘要展示在途与饥饿资产；旧 resyncDropped 混合字段不冒充精确字段 [0.05ms]
+
+web\src\__tests__\format.test.ts:
+(pass) 价格 / 概率格式化 > tickDigits 由 tickSize 推导，越界回退 2 位 [0.10ms]
+(pass) 价格 / 概率格式化 > formatPrice / formatMid 按 tick 精度输出 [0.07ms]
+(pass) 价格 / 概率格式化 > formatProbability 缺失值给 — 而不是 0% [0.05ms]
+(pass) 价格 / 概率格式化 > formatPercent 区分 0 / 极小正数 / 负数 [0.04ms]
+(pass) 价格 / 概率格式化 > formatUsd / formatSignedUsd 的方向号 [0.16ms]
+(pass) 价格 / 概率格式化 > formatSize 保留两位小数 [0.04ms]
+(pass) 时间格式化 > formatCountdown 向上取整且不为负 [0.07ms]
+(pass) 时间格式化 > formatClock 缺失值给 — [0.06ms]
+(pass) 时间格式化 > formatWindowRange 用 en dash 连接两端时钟 [0.25ms]
+(pass) 时间格式化 > formatAge 秒 / 分秒分段 [0.10ms]
+(pass) 其它纯函数 > formatBytes 使用二进制单位 [0.09ms]
+(pass) 其它纯函数 > clamp 夹在区间内 [0.32ms]
+
+web\src\__tests__\localRecovery.test.ts:
+(pass) localRecovery（重启前端恢复防过早 reload） > 前端端口未监听时不允许 reload [0.08ms]
+(pass) localRecovery（重启前端恢复防过早 reload） > 响应仍来自重启前的旧 Vite PID 时，即使经过很久也不允许 reload [0.02ms]
+(pass) localRecovery（重启前端恢复防过早 reload） > 响应来自新 PID（前端进程确实已更换）且正在监听时允许 reload [0.02ms]
+(pass) localRecovery（重启前端恢复防过早 reload） > 拿不到旧 PID 或响应缺 PID 的兼容回退路径需过最小宽限期才允许 reload [0.03ms]
+(pass) localRecovery（重启前端恢复防过早 reload） > 异常或空状态对象不允许 reload [0.03ms]
+
+web\src\__tests__\runnerRestartConfirm.test.ts:
+(pass) runnerRestartConfirm（D2 二次确认契约） > 弹窗未显示运行任务警告时首次提交 confirmInterrupt=false（给 409 二次确认留通道） [0.12ms]
+(pass) runnerRestartConfirm（D2 二次确认契约） > 弹窗已向用户展示具体运行任务警告后点击确认才声明 confirmInterrupt=true [0.03ms]
+(pass) runnerRestartConfirm（D2 二次确认契约） > 409 + requiresConfirmation 且未发送 confirmInterrupt 时要求重新确认（不判为失败、不判为重成功） [0.14ms]
+(pass) runnerRestartConfirm（D2 二次确认契约） > 已发送 confirmInterrupt=true 仍收到 409 时直接失败报错，不循环重弹确认框 [0.04ms]
+(pass) runnerRestartConfirm（D2 二次确认契约） > 200 且 ok=true 判定重启成功并透出后端 message [0.03ms]
+(pass) runnerRestartConfirm（D2 二次确认契约） > 500/400/空响应等错误原样反馈 HTTP 状态或 error 文案 [0.05ms]
+
+web\src\__tests__\shadowEquity.test.ts:
+(pass) shadowEquity > builds cumulative pnl and underwater drawdown from a zero baseline [0.30ms]
+(pass) shadowEquity > empty input stays empty (null drawdown, no fabricated points) [0.02ms]
+(pass) shadowEquity > stable tie-break by windowStartMs then side rank [0.05ms]
+(pass) shadowEquity > domain always contains zero and ticks are monotonic [0.20ms]
+(pass) shadowEquity > zero-only domain has readable fallback and digits [0.04ms]
+
+web\src\__tests__\shadowGroups.test.ts:
+(pass) shadowGroups（ADR-052 D7） > 旧版服务端无 group 字段时按 D7 映射回退 [0.14ms]
+(pass) shadowGroups（ADR-052 D7） > 服务端 group 优先；非法/未知安全回退 variant [0.05ms]
+(pass) shadowGroups（ADR-052 D7） > groupShadowStrategies 按 core → variant → control 分桶并保留输入顺序 [0.14ms]
+(pass) shadowGroups（ADR-052 D7） > 16 策略分组计数为 core 6 / variant 8 / control 2 [0.09ms]
+(pass) shadowGroups（ADR-052 D7） > M4 优先读取服务端 strategy.group / strategy.timeframe，顶层与映射仅兜底 [0.17ms]
+(pass) shadowGroups（ADR-052 D7） > 默认只展开 core；control 带「零信息对照」标签 [0.10ms]
+
+web\src\__tests__\shadowQuery.test.ts:
+(pass) buildShadowQuery > 默认瘦身轮询只带 timeframe + compact [0.24ms]
+(pass) buildShadowQuery > 按需开关只在启用时出现，顺序固定 [0.05ms]
+(pass) buildShadowQuery > 非 compact 不写 compact 也不写按需开关 [0.02ms]
+(pass) normalizeWindowExecution > 稀疏条目按 strategyId 回填身份块，缺省字段显式为 null [0.15ms]
+(pass) normalizeWindowExecution > 无元数据时用 strategyId 兜底名称，不伪造策略名 [0.04ms]
+(pass) mergeShadowState > 瘦身响应省略 windows / recentTrades 时保留上一份 [0.58ms]
+(pass) mergeShadowState > 响应带 windows 时按新数据归一化覆盖 [0.11ms]
+(pass) applyHeavyShadowParts > 只覆盖 windows 与 recentTrades，账本计数保持基础轮询口径 [0.19ms]
+(pass) applyHeavyShadowParts > 重量级响应未带 windows 时不清空已有矩阵 [0.04ms]
+
+web\src\__tests__\shadowText.test.ts:
+(pass) shadowStrategyShortName > 旧 3 策略短名保持兼容 [0.10ms]
+(pass) shadowStrategyShortName > 13 条新增策略均有紧凑短名 [0.23ms]
+(pass) shadowStrategyShortName > 未知 id 安全回退到服务端名称，名称缺失再回退 id / 未知策略 [0.04ms]
+
+web\src\__tests__\timeframe.test.ts:
+(pass) timeframe helpers > normalizeTimeframe 只接受 5m / 15m（忽略大小写和空白） [0.09ms]
+(pass) timeframe helpers > timeframeFromSearch 读取 ?tf=15m 并拒绝非法值 [0.06ms]
+(pass) timeframe helpers > resolveInitialTimeframe 优先级：URL > localStorage > 缺省 5m [0.11ms]
+(pass) timeframe helpers > resolveInitialTimeframe 在 storage 抛错时安全回退 5m [0.05ms]
+(pass) timeframe helpers > buildTimeframeSearch 同步 ?tf=15m 并保留其它参数；5m 删除 tf [0.07ms]
+(pass) timeframe helpers > 周期标签与时长映射 5m / 15m [0.06ms]
+(pass) timeframe helpers > TimeRail 10 等分刻度：5m→30s / 15m→90s [0.09ms]
+(pass) timeframe helpers > 窗口时长标签由起止时间动态推导 [0.03ms]
+
+ 104 pass
+ 0 fail
+ 525 expect() calls
+Ran 104 tests across 13 files. [68.00ms]
+✓ [9] 前端单测（bun test web/src） → 通过（89ms）
+
+=== [10] Python 回测对齐测试（python -m unittest backtest.test_parity） ===
+..........................................................................................sessionId 格式非法
+sessionId 格式非法
+sessionId 格式非法
+sessionId 格式非法
+sessionId 格式非法
+sessionId 格式非法
+sessionId 格式非法
+sessionId 格式非法
+--out 必须位于固定缓存目录 C:\Users\<REDACTED_USER>\AppData\Local\polymarket-lab\shadow-diagnostics 内
+.................
+----------------------------------------------------------------------
+Ran 107 tests in 4.060s
+
+OK
+✓ [10] Python 回测对齐测试（python -m unittest backtest.test_parity） → 通过（4.5s）
+
+=== [11] Python 统计与会话诊断测试（python -m unittest backtest.test_stats） ===
+...sessionId 格式非法
+sessionId 格式非法
+sessionId 格式非法
+sessionId 格式非法
+sessionId 格式非法
+sessionId 格式非法
+sessionId 格式非法
+sessionId 格式非法
+--out 必须位于固定缓存目录 C:\Users\<REDACTED_USER>\AppData\Local\polymarket-lab\shadow-diagnostics 内
+........
+----------------------------------------------------------------------
+Ran 11 tests in 0.106s
+
+OK
+✓ [11] Python 统计与会话诊断测试（python -m unittest backtest.test_stats） → 通过（490ms）
+
+=== [12] PowerShell 5.1 同步器测试（scripts/tests/sync-recordings.Tests.ps1） ===
+[1] 正常同步 / 幂等
+  ok   场景 1 返回 JSON
+  ok   首次同步 ok=true
+  ok   默认 timeframe=5m（实际 5m）
+  ok   5m 默认远端录制根保持不变
+  ok   首次同步 syncedHours=2（实际 2）
+  ok   首次同步退出码 0
+  ok   首次同步 maxSyncedHours=2（实际 2）
+  ok   首次同步写入 lastSuccessAt
+  ok   重复同步 ok=true
+  ok   重复同步不再下载（downloaded=0）
+  ok   重复同步 updatedHours 为空
+  ok   成功轮次刷新 lastSuccessAt（失败轮才必须保持不变）
+[2] 远端 manifest 变化收敛
+  ok   远端变化后 ok=true（errors=）
+  ok   updatedHours 含 20261225T23
+  ok   本地文件已按远端替换
+  ok   收敛后再次同步 updatedHours 为空
+[2b] manifest 排版差异不算远端变化
+  ok   排版差异后 ok=true
+  ok   排版差异不触发 updatedHours（实际 ）
+  ok   排版差异不触发重新下载
+[3] 远端目录缺失
+  ok   MISSING_ROOT → ok=false
+  ok   remoteMissingRoot=true
+  ok   MISSING_ROOT → 非 0 退出码
+  ok   lastSuccessAt 未刷新
+  ok   错误原因明确提及目录不存在
+  ok   MISSING_ROOT 时本地小时数不被清零（实际 2）
+[4] 远端空目录
+  ok   上轮有同步而远端为空 → ok=false
+  ok   远端为空时 lastSuccessAt 未刷新
+  ok   错误原因明确提及远端为空
+  ok   远端为空（上轮有同步）→ 非 0 退出码
+  ok   首次运行远端为空 → ok=true
+  ok   首次运行 syncedHours=0
+  ok   首次运行远端为空 → remoteEmptyRoot=true
+  ok   首次运行远端为空 → 退出码 0
+  ok   首次远端为空以 warning 形式提示
+[5] 本地回退
+  ok   远端只剩 1 小时，本地补齐为 1（实际 1）
+  ok   本地 2 → 1 回退 → ok=false
+  ok   错误原因明确提及回退
+  ok   回退时 lastSuccessAt 未刷新
+  ok   回退后历史高水位仍为 2（实际 2）
+[5b] 高水位跨轮次保持
+  ok   再次运行高水位仍为 2（实际 2）
+  ok   本地仍少于高水位 → 持续 fail-closed
+[6] 下载失败
+  ok   下载失败 → ok=false
+  ok   下载失败 → lastSuccessAt 保持 null
+  ok   失败小时计数 1
+  ok   恢复后同步成功
+  ok   恢复后 syncedHours=1
+[7] 更新小时失败
+  ok   更新场景：首次同步成功
+  ok   更新下载失败 → ok=false
+  ok   更新失败不得记入 updatedHours
+  ok   更新失败小时记入 pendingUpdateHours
+  ok   更新失败不刷新 lastSuccessAt
+  ok   更新失败时本地文件保持原状（未被半更新）
+  ok   更新重试成功
+  ok   重试后 updatedHours 含该小时
+  ok   重试后本地文件与远端一致
+[8] 干跑
+  ok   干跑标记 dryRun=true
+  ok   干跑不写 sync-status.json
+  ok   干跑不落盘
+  ok   干跑发现正常时 ok=true
+[9] 远端文件减少（本地保留）
+  ok   远端两文件首次同步成功
+  ok   远端减少文件后 ok=true
+  ok   orphanFiles 计数（实际 1）
+  ok   本地多余文件保守保留并告警
+  ok   本地多余文件未被删除
+[10] 本地文件被删后修复
+  ok   修复场景：首次同步成功
+  ok   本地文件被删后重新同步成功
+  ok   本地被删文件已由远端补齐
+  ok   repairedHours 含该小时
+  ok   补齐修复不算远端变化（updatedHours 为空）
+[11] 会话同步：新增（运行中会话）
+  ok   会话场景 ok=true（errors=）
+  ok   sessions.enabled=true
+  ok   识别 1 个会话（实际 1）
+  ok   运行中会话计数=1
+  ok   封口会话计数=0
+  ok   下载 2 个文件（实际 2）
+  ok   本地生成会话 events.jsonl
+[12] 会话同步：运行中会话 events.jsonl 增长后增量更新
+  ok   增长后 ok=true
+  ok   只下载变化的 events.jsonl（实际 1）
+  ok   manifest 未变被跳过
+  ok   本地 events.jsonl 已更新为最新内容
+[13] 会话同步：封口会话幂等跳过
+  ok   封口轮 ok=true
+  ok   封口会话计数=1
+  ok   仅补拉 session_end.json
+  ok   封口后再次同步 ok=true
+  ok   封口会话完全幂等（downloaded=0，实际 0）
+  ok   三文件全部跳过（实际 3）
+  ok   绝不删除远端会话文件
+[14] 会话同步：远端目录缺失 fail-closed
+  ok   远端会话目录缺失时 ok=false
+  ok   sessions.missingRoot=true
+  ok   errors 指明 MISSING_ROOT
+  ok   退出码 1
+[15] 15m 平行录制根同步
+  ok   15m 同步 ok=true（errors=）
+  ok   15m status.timeframe=15m
+  ok   15m 默认远端根 recording-15m
+  ok   15m syncedHours=2（实际 2）
+  ok   15m 本地归档落盘
+  ok   15m 重复同步幂等
+[16] all 模式：5m（含 sessions）+ 15m 顺序同步与独立状态
+  ok   all 模式返回 JSON
+  ok   all 成功退出码 0（实际 0）
+  ok   all status.timeframe=all
+  ok   all ok=true
+  ok   all.results.5m.ok=true
+  ok   all.results.15m.ok=true
+  ok   5m 子结果 syncedHours=1
+  ok   15m 子结果 syncedHours=1
+  ok   5m 子结果启用 sessions
+  ok   15m 子结果跳过 sessions（避免重复拉取）
+  ok   5m 归档落盘
+  ok   15m 归档落盘
+  ok   sessions 落在 5m 共享会话目录
+  ok   sync-status-all.json 已写入且 ok=true
+  ok   sync-status.json 独立正确
+  ok   sync-status-15m.json 独立正确
+  ok   汇总 lastRun.downloaded 为两侧之和
+  ok   无失败周期
+[17] all 模式：15m 失败不阻塞 5m
+  ok   15m 失败时 all 退出码 1
+  ok   15m 失败时 all ok=false
+  ok   15m 失败不阻塞 5m：results.5m.ok=true
+  ok   5m 仍完成下载
+  ok   15m ok=false
+  ok   15m remoteMissingRoot=true
+  ok   15m errors 指明 MISSING_ROOT
+  ok   failedTimeframes 仅含 15m
+  ok   汇总 errors 标识 15m
+  ok   5m 归档仍落盘
+  ok   15m 独立状态写入失败但存在
+[18] all 模式：5m 失败不阻塞 15m
+  ok   5m 失败时 all 退出码 1
+  ok   5m 失败时 all ok=false
+  ok   5m ok=false
+  ok   5m remoteMissingRoot=true
+  ok   5m 失败不阻塞 15m：results.15m.ok=true
+  ok   15m 仍完成下载
+  ok   failedTimeframes 仅含 5m
+  ok   汇总 errors 标识 5m
+  ok   15m 归档仍落盘
+
+sync-recordings fixture：135 pass / 0 fail
+fake-scp: 模拟下载失败
+fake-scp: 模拟下载失败
+✓ [12] PowerShell 5.1 同步器测试（scripts/tests/sync-recordings.Tests.ps1） → 通过（8.6s）｜135 pass / 0 fail
+
+=== [13] PowerShell 7 同步器测试（pwsh -File scripts/tests/sync-recordings.Tests.ps1） ===
+[1] 正常同步 / 幂等
+  ok   场景 1 返回 JSON
+  ok   首次同步 ok=true
+  ok   默认 timeframe=5m（实际 5m）
+  ok   5m 默认远端录制根保持不变
+  ok   首次同步 syncedHours=2（实际 2）
+  ok   首次同步退出码 0
+  ok   首次同步 maxSyncedHours=2（实际 2）
+  ok   首次同步写入 lastSuccessAt
+  ok   重复同步 ok=true
+  ok   重复同步不再下载（downloaded=0）
+  ok   重复同步 updatedHours 为空
+  ok   成功轮次刷新 lastSuccessAt（失败轮才必须保持不变）
+[2] 远端 manifest 变化收敛
+  ok   远端变化后 ok=true（errors=）
+  ok   updatedHours 含 20261225T23
+  ok   本地文件已按远端替换
+  ok   收敛后再次同步 updatedHours 为空
+[2b] manifest 排版差异不算远端变化
+  ok   排版差异后 ok=true
+  ok   排版差异不触发 updatedHours（实际 ）
+  ok   排版差异不触发重新下载
+[3] 远端目录缺失
+  ok   MISSING_ROOT → ok=false
+  ok   remoteMissingRoot=true
+  ok   MISSING_ROOT → 非 0 退出码
+  ok   lastSuccessAt 未刷新
+  ok   错误原因明确提及目录不存在
+  ok   MISSING_ROOT 时本地小时数不被清零（实际 2）
+[4] 远端空目录
+  ok   上轮有同步而远端为空 → ok=false
+  ok   远端为空时 lastSuccessAt 未刷新
+  ok   错误原因明确提及远端为空
+  ok   远端为空（上轮有同步）→ 非 0 退出码
+  ok   首次运行远端为空 → ok=true
+  ok   首次运行 syncedHours=0
+  ok   首次运行远端为空 → remoteEmptyRoot=true
+  ok   首次运行远端为空 → 退出码 0
+  ok   首次远端为空以 warning 形式提示
+[5] 本地回退
+  ok   远端只剩 1 小时，本地补齐为 1（实际 1）
+  ok   本地 2 → 1 回退 → ok=false
+  ok   错误原因明确提及回退
+  ok   回退时 lastSuccessAt 未刷新
+  ok   回退后历史高水位仍为 2（实际 2）
+[5b] 高水位跨轮次保持
+  ok   再次运行高水位仍为 2（实际 2）
+  ok   本地仍少于高水位 → 持续 fail-closed
+[6] 下载失败
+  ok   下载失败 → ok=false
+  ok   下载失败 → lastSuccessAt 保持 null
+  ok   失败小时计数 1
+  ok   恢复后同步成功
+  ok   恢复后 syncedHours=1
+[7] 更新小时失败
+  ok   更新场景：首次同步成功
+  ok   更新下载失败 → ok=false
+  ok   更新失败不得记入 updatedHours
+  ok   更新失败小时记入 pendingUpdateHours
+  ok   更新失败不刷新 lastSuccessAt
+  ok   更新失败时本地文件保持原状（未被半更新）
+  ok   更新重试成功
+  ok   重试后 updatedHours 含该小时
+  ok   重试后本地文件与远端一致
+[8] 干跑
+  ok   干跑标记 dryRun=true
+  ok   干跑不写 sync-status.json
+  ok   干跑不落盘
+  ok   干跑发现正常时 ok=true
+[9] 远端文件减少（本地保留）
+  ok   远端两文件首次同步成功
+  ok   远端减少文件后 ok=true
+  ok   orphanFiles 计数（实际 1）
+  ok   本地多余文件保守保留并告警
+  ok   本地多余文件未被删除
+[10] 本地文件被删后修复
+  ok   修复场景：首次同步成功
+  ok   本地文件被删后重新同步成功
+  ok   本地被删文件已由远端补齐
+  ok   repairedHours 含该小时
+  ok   补齐修复不算远端变化（updatedHours 为空）
+[11] 会话同步：新增（运行中会话）
+  ok   会话场景 ok=true（errors=）
+  ok   sessions.enabled=true
+  ok   识别 1 个会话（实际 1）
+  ok   运行中会话计数=1
+  ok   封口会话计数=0
+  ok   下载 2 个文件（实际 2）
+  ok   本地生成会话 events.jsonl
+[12] 会话同步：运行中会话 events.jsonl 增长后增量更新
+  ok   增长后 ok=true
+  ok   只下载变化的 events.jsonl（实际 1）
+  ok   manifest 未变被跳过
+  ok   本地 events.jsonl 已更新为最新内容
+[13] 会话同步：封口会话幂等跳过
+  ok   封口轮 ok=true
+  ok   封口会话计数=1
+  ok   仅补拉 session_end.json
+  ok   封口后再次同步 ok=true
+  ok   封口会话完全幂等（downloaded=0，实际 0）
+  ok   三文件全部跳过（实际 3）
+  ok   绝不删除远端会话文件
+[14] 会话同步：远端目录缺失 fail-closed
+  ok   远端会话目录缺失时 ok=false
+  ok   sessions.missingRoot=true
+  ok   errors 指明 MISSING_ROOT
+  ok   退出码 1
+[15] 15m 平行录制根同步
+  ok   15m 同步 ok=true（errors=）
+  ok   15m status.timeframe=15m
+  ok   15m 默认远端根 recording-15m
+  ok   15m syncedHours=2（实际 2）
+  ok   15m 本地归档落盘
+  ok   15m 重复同步幂等
+[16] all 模式：5m（含 sessions）+ 15m 顺序同步与独立状态
+  ok   all 模式返回 JSON
+  ok   all 成功退出码 0（实际 0）
+  ok   all status.timeframe=all
+  ok   all ok=true
+  ok   all.results.5m.ok=true
+  ok   all.results.15m.ok=true
+  ok   5m 子结果 syncedHours=1
+  ok   15m 子结果 syncedHours=1
+  ok   5m 子结果启用 sessions
+  ok   15m 子结果跳过 sessions（避免重复拉取）
+  ok   5m 归档落盘
+  ok   15m 归档落盘
+  ok   sessions 落在 5m 共享会话目录
+  ok   sync-status-all.json 已写入且 ok=true
+  ok   sync-status.json 独立正确
+  ok   sync-status-15m.json 独立正确
+  ok   汇总 lastRun.downloaded 为两侧之和
+  ok   无失败周期
+[17] all 模式：15m 失败不阻塞 5m
+  ok   15m 失败时 all 退出码 1
+  ok   15m 失败时 all ok=false
+  ok   15m 失败不阻塞 5m：results.5m.ok=true
+  ok   5m 仍完成下载
+  ok   15m ok=false
+  ok   15m remoteMissingRoot=true
+  ok   15m errors 指明 MISSING_ROOT
+  ok   failedTimeframes 仅含 15m
+  ok   汇总 errors 标识 15m
+  ok   5m 归档仍落盘
+  ok   15m 独立状态写入失败但存在
+[18] all 模式：5m 失败不阻塞 15m
+  ok   5m 失败时 all 退出码 1
+  ok   5m 失败时 all ok=false
+  ok   5m ok=false
+  ok   5m remoteMissingRoot=true
+  ok   5m 失败不阻塞 15m：results.15m.ok=true
+  ok   15m 仍完成下载
+  ok   failedTimeframes 仅含 5m
+  ok   汇总 errors 标识 5m
+fake-scp: 模拟下载失败
+fake-scp: 模拟下载失败
+  ok   15m 归档仍落盘
+
+sync-recordings fixture：135 pass / 0 fail
+✓ [13] PowerShell 7 同步器测试（pwsh -File scripts/tests/sync-recordings.Tests.ps1） → 通过（10.2s）｜135 pass / 0 fail
+
+=== [14] 本机服务测试 PS5.1（scripts/tests/local-services.Tests.ps1） ===
+被测脚本支持 -WebPort/-RunnerPort 参数：True
+[0] 命令行端口解析纯函数（在隔离子进程中 dot-source 被测脚本）
+  ok   脚本提供 Get-CommandLinePort 解析函数
+  ok   正确解析 --port N / --port=N / 带引号形式
+  ok   未显式传 --port 时返回 null（由调用方按默认端口判定）
+  ok   脚本提供 Resolve-PythonRuntime 运行时解析函数
+  ok   PMLAB_PYTHON 优先于 PYTHON 且记录 source/version
+  ok   兼容旧 PYTHON 环境变量并记录 source/version
+  ok   -PythonPath 显式参数优先于环境变量
+  ok   显式配置无效时 fail-closed 报错而非静默回退
+  ok   无显式配置时回退到经执行的可用 Python 3 并记录路径/版本
+  ok   Bun 运行时解析并记录路径/版本
+  ok   Get-RuntimeIdentities 返回 Python/Bun/Node 身份摘要
+[1] restart-frontend 只重启前端，不影响 Runner（含其他端口 Runner）
+  ok   restart-frontend 成功退出且返回 actionOk=true（exit=0，error={"ok":true,"action":"restart-frontend","vpn":{"service":"WireGuardTunnel$polymarket-lab","serviceExists":true,"running":true,"addressUp":true,"address":"10.66.0.2"},"frontend":{"listening":true,"httpOk":true,"pid":"<REDACTED_PID_1>","port":53233,"url":"http://localhost:53233"},"runner":{"reachable":true,"ok":true,"ready":true,"version":"synthetic-lsvc-test","syncedHours":0,"dataDir":null,"activeRunId":"run-synthetic-job","url":"http://127.0.0.1:53234","pid":"<REDACTED_PID_2>"},"server":{"reachable":true,"ok":true,"feedStatus":"connected","seriesSlug":"btc-up-or-down-5m","windowsKnown":125},"sync":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status.json"},"sync15":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-15m.json"},"syncAll":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-all.json"},"runtimes":{"python":{"kind":"python","path":"<REDACTED_RUNTIME_PATH>","executable":"<REDACTED_RUNTIME_PATH>","version":"3.13.16","source":"path:python.exe"},"bun":{"kind":"bun","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"1.5.0","source":"trusted-path"},"node":{"kind":"node","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"v26.15.1","source":"trusted-path"}},"logsDir":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\logs","checkedAt":1798786625079,"actionOk":true}，stderr=）
+  ok   目标端口 Runner PID 与 bootId 不变（内存任务保留）
+  ok   其他端口独立 Runner 未被误杀
+  ok   前端监听进程已重启且恢复 HTTP 200
+  ok   前端启动日志记录 Bun 运行时身份与解析来源
+[2] ensure-runner 只依据本端口归属判断，且启动时传 --port
+  ok   存在其他端口 Runner 时仍能在目标端口启动本实例 Runner（exit=0，error={"ok":false,"action":"ensure-runner","vpn":{"service":"WireGuardTunnel$polymarket-lab","serviceExists":true,"running":true,"addressUp":true,"address":"10.66.0.2"},"frontend":{"listening":false,"httpOk":false,"pid":null,"port":53283,"url":"http://localhost:53283"},"runner":{"reachable":true,"ok":true,"ready":true,"version":"synthetic-lsvc-test","syncedHours":0,"dataDir":null,"activeRunId":"run-synthetic-job","url":"http://127.0.0.1:53284","pid":"<REDACTED_PID_3>"},"server":{"reachable":true,"ok":true,"feedStatus":"connected","seriesSlug":"btc-up-or-down-5m","windowsKnown":125},"sync":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status.json"},"sync15":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-15m.json"},"syncAll":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-all.json"},"runtimes":{"python":{"kind":"python","path":"<REDACTED_RUNTIME_PATH>","executable":"<REDACTED_RUNTIME_PATH>","version":"3.13.16","source":"path:python.exe"},"bun":{"kind":"bun","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"1.5.0","source":"trusted-path"},"node":{"kind":"node","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"v26.15.1","source":"trusted-path"}},"logsDir":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\logs","checkedAt":1798786632598,"actionOk":true}，stderr=）
+  ok   状态输出记录 Python 运行时身份（path/version/source）
+  ok   状态输出记录 Bun 运行时身份（path/version/source）
+  ok   Runner 启动日志记录 Python 解释器身份与解析来源
+  ok   原有独立端口 Runner 保持不变
+  ok   Start-RunnerProcess 显式传入 --port 参数
+  ok   目标端口健康时 ensure-runner 幂等不重启（exit=0，err={"ok":false,"action":"ensure-runner","vpn":{"service":"WireGuardTunnel$polymarket-lab","serviceExists":true,"running":true,"addressUp":true,"address":"10.66.0.2"},"frontend":{"listening":false,"httpOk":false,"pid":null,"port":53283,"url":"http://localhost:53283"},"runner":{"reachable":true,"ok":true,"ready":true,"version":"synthetic-lsvc-test","syncedHours":0,"dataDir":null,"activeRunId":"run-synthetic-job","url":"http://127.0.0.1:53284","pid":"<REDACTED_PID_3>"},"server":{"reachable":true,"ok":true,"feedStatus":"connected","seriesSlug":"btc-up-or-down-5m","windowsKnown":125},"sync":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status.json"},"sync15":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-15m.json"},"syncAll":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-all.json"},"runtimes":{"python":{"kind":"python","path":"<REDACTED_RUNTIME_PATH>","executable":"<REDACTED_RUNTIME_PATH>","version":"3.13.16","source":"path:python.exe"},"bun":{"kind":"bun","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"1.5.0","source":"trusted-path"},"node":{"kind":"node","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"v26.15.1","source":"trusted-path"}},"logsDir":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\logs","checkedAt":1798786635709,"actionOk":true}）
+[3] stop 只停止本实例前端与本端口 Runner，不碰独立端口 Runner
+  ok   stop 动作成功退出且返回 actionOk=true（exit=0，err={"ok":false,"action":"stop","vpn":{"service":"WireGuardTunnel$polymarket-lab","serviceExists":true,"running":true,"addressUp":true,"address":"10.66.0.2"},"frontend":{"listening":false,"httpOk":false,"pid":null,"port":53357,"url":"http://localhost:53357"},"runner":{"reachable":false,"ok":false,"ready":false,"version":null,"syncedHours":null,"dataDir":null,"activeRunId":null,"url":"http://127.0.0.1:53358","pid":null},"server":{"reachable":true,"ok":true,"feedStatus":"connected","seriesSlug":"btc-up-or-down-5m","windowsKnown":125},"sync":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status.json"},"sync15":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-15m.json"},"syncAll":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-all.json"},"runtimes":{"python":{"kind":"python","path":"<REDACTED_RUNTIME_PATH>","executable":"<REDACTED_RUNTIME_PATH>","version":"3.13.16","source":"path:python.exe"},"bun":{"kind":"bun","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"1.5.0","source":"trusted-path"},"node":{"kind":"node","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"v26.15.1","source":"trusted-path"}},"logsDir":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\logs","checkedAt":1798786647640,"actionOk":true}）
+  ok   stop 后目标前端与目标端口 Runner 均已停止
+  ok   stop 不跨端口误杀独立 Runner（旧实现误杀）
+[4] 显式全量 restart 保留 CLI 语义但不跨端口误杀；restart-runner 只重启 Runner
+  ok   CLI restart 仍同时重启前端与本端口 Runner（向后兼容；exit=0，err={"ok":false,"action":"restart","vpn":{"service":"WireGuardTunnel$polymarket-lab","serviceExists":true,"running":true,"addressUp":true,"address":"10.66.0.2"},"frontend":{"listening":true,"httpOk":true,"pid":"<REDACTED_PID_4>","port":53495,"url":"http://localhost:53495"},"runner":{"reachable":true,"ok":true,"ready":true,"version":"synthetic-lsvc-test","syncedHours":0,"dataDir":null,"activeRunId":"run-synthetic-job","url":"http://127.0.0.1:53496","pid":"<REDACTED_PID_5>"},"server":{"reachable":false,"ok":false,"feedStatus":null,"seriesSlug":null,"windowsKnown":null},"sync":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status.json"},"sync15":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-15m.json"},"syncAll":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-all.json"},"runtimes":{"python":{"kind":"python","path":"<REDACTED_RUNTIME_PATH>","executable":"<REDACTED_RUNTIME_PATH>","version":"3.13.16","source":"path:python.exe"},"bun":{"kind":"bun","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"1.5.0","source":"trusted-path"},"node":{"kind":"node","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"v26.15.1","source":"trusted-path"}},"logsDir":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\logs","checkedAt":1798786663173,"actionOk":true}，aRun=32632/bRun=32220，aWeb=4960/bWeb=8548，stderr=）
+  ok   CLI restart 不再误杀独立端口 Runner
+  ok   restart-runner 重启了目标端口 Runner（新 PID；exit=0，err={"ok":true,"action":"restart-runner","vpn":{"service":"WireGuardTunnel$polymarket-lab","serviceExists":true,"running":true,"addressUp":true,"address":"10.66.0.2"},"frontend":{"listening":true,"httpOk":true,"pid":"<REDACTED_PID_4>","port":53495,"url":"http://localhost:53495"},"runner":{"reachable":true,"ok":true,"ready":true,"version":"synthetic-lsvc-test","syncedHours":0,"dataDir":null,"activeRunId":"run-synthetic-job","url":"http://127.0.0.1:53496","pid":"<REDACTED_PID_6>"},"server":{"reachable":true,"ok":true,"feedStatus":"connected","seriesSlug":"btc-up-or-down-5m","windowsKnown":125},"sync":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status.json"},"sync15":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-15m.json"},"syncAll":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-all.json"},"runtimes":{"python":{"kind":"python","path":"<REDACTED_RUNTIME_PATH>","executable":"<REDACTED_RUNTIME_PATH>","version":"3.13.16","source":"path:python.exe"},"bun":{"kind":"bun","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"1.5.0","source":"trusted-path"},"node":{"kind":"node","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"v26.15.1","source":"trusted-path"}},"logsDir":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\logs","checkedAt":1798786670489,"actionOk":true}，aRun4b=34460/aRun4a=32632，stderr=）
+  ok   restart-runner 不重启前端、不影响独立端口 Runner
+[5] 外来进程占用前端端口时拒绝强杀
+  ok   外来进程未被误杀、仍占用原端口
+  ok   restart-frontend 返回非零退出并说明端口被占用/冲突
+  ok   外来端口冲突不影响本端口 Runner
+清理后测试端口残留监听数：0
+  ok   清理后本轮所有测试端口均无残留监听
+清理后本轮临时目录残留数：0
+  ok   正式 5173 端口监听状态未改变（测试前 PID=，后=）
+  ok   正式 8765 端口监听状态未改变（测试前 PID=，后=）
+  ok   WireGuard VPN 服务状态未改变
+  ok   录制同步计划任务 PolymarketLabSyncAll 未受影响
+
+local-services 测试汇总：38 pass / 0 fail
+✓ [14] 本机服务测试 PS5.1（scripts/tests/local-services.Tests.ps1） → 通过（1m18s）｜38 pass / 0 fail
+
+=== [15] 本机服务测试 PS7（pwsh -File scripts/tests/local-services.Tests.ps1） ===
+被测脚本支持 -WebPort/-RunnerPort 参数：True
+[0] 命令行端口解析纯函数（在隔离子进程中 dot-source 被测脚本）
+  ok   脚本提供 Get-CommandLinePort 解析函数
+  ok   正确解析 --port N / --port=N / 带引号形式
+  ok   未显式传 --port 时返回 null（由调用方按默认端口判定）
+  ok   脚本提供 Resolve-PythonRuntime 运行时解析函数
+  ok   PMLAB_PYTHON 优先于 PYTHON 且记录 source/version
+  ok   兼容旧 PYTHON 环境变量并记录 source/version
+  ok   -PythonPath 显式参数优先于环境变量
+  ok   显式配置无效时 fail-closed 报错而非静默回退
+  ok   无显式配置时回退到经执行的可用 Python 3 并记录路径/版本
+  ok   Bun 运行时解析并记录路径/版本
+  ok   Get-RuntimeIdentities 返回 Python/Bun/Node 身份摘要
+[1] restart-frontend 只重启前端，不影响 Runner（含其他端口 Runner）
+  ok   restart-frontend 成功退出且返回 actionOk=true（exit=0，error={"ok":true,"action":"restart-frontend","vpn":{"service":"WireGuardTunnel$polymarket-lab","serviceExists":true,"running":true,"addressUp":true,"address":"10.66.0.2"},"frontend":{"listening":true,"httpOk":true,"pid":"<REDACTED_PID_7>","port":53776,"url":"http://localhost:53776"},"runner":{"reachable":true,"ok":true,"ready":true,"version":"synthetic-lsvc-test","syncedHours":0,"dataDir":null,"activeRunId":"run-synthetic-job","url":"http://127.0.0.1:53777","pid":"<REDACTED_PID_8>"},"server":{"reachable":true,"ok":true,"feedStatus":"connected","seriesSlug":"btc-up-or-down-5m","windowsKnown":125},"sync":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status.json"},"sync15":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-15m.json"},"syncAll":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-all.json"},"runtimes":{"python":{"kind":"python","path":"<REDACTED_RUNTIME_PATH>","executable":"<REDACTED_RUNTIME_PATH>","version":"3.13.16","source":"path:python.exe"},"bun":{"kind":"bun","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"1.5.0","source":"trusted-path"},"node":{"kind":"node","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"v26.15.1","source":"trusted-path"}},"logsDir":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\logs","checkedAt":1798786703610,"actionOk":true}，stderr=）
+  ok   目标端口 Runner PID 与 bootId 不变（内存任务保留）
+  ok   其他端口独立 Runner 未被误杀
+  ok   前端监听进程已重启且恢复 HTTP 200
+  ok   前端启动日志记录 Bun 运行时身份与解析来源
+[2] ensure-runner 只依据本端口归属判断，且启动时传 --port
+  ok   存在其他端口 Runner 时仍能在目标端口启动本实例 Runner（exit=0，error={"ok":false,"action":"ensure-runner","vpn":{"service":"WireGuardTunnel$polymarket-lab","serviceExists":true,"running":true,"addressUp":true,"address":"10.66.0.2"},"frontend":{"listening":false,"httpOk":false,"pid":null,"port":53862,"url":"http://localhost:53862"},"runner":{"reachable":true,"ok":true,"ready":true,"version":"synthetic-lsvc-test","syncedHours":0,"dataDir":null,"activeRunId":"run-synthetic-job","url":"http://127.0.0.1:53863","pid":"<REDACTED_PID_9>"},"server":{"reachable":true,"ok":true,"feedStatus":"connected","seriesSlug":"btc-up-or-down-5m","windowsKnown":125},"sync":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status.json"},"sync15":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-15m.json"},"syncAll":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-all.json"},"runtimes":{"python":{"kind":"python","path":"<REDACTED_RUNTIME_PATH>","executable":"<REDACTED_RUNTIME_PATH>","version":"3.13.16","source":"path:python.exe"},"bun":{"kind":"bun","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"1.5.0","source":"trusted-path"},"node":{"kind":"node","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"v26.15.1","source":"trusted-path"}},"logsDir":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\logs","checkedAt":1798786711382,"actionOk":true}，stderr=）
+  ok   状态输出记录 Python 运行时身份（path/version/source）
+  ok   状态输出记录 Bun 运行时身份（path/version/source）
+  ok   Runner 启动日志记录 Python 解释器身份与解析来源
+  ok   原有独立端口 Runner 保持不变
+  ok   Start-RunnerProcess 显式传入 --port 参数
+  ok   目标端口健康时 ensure-runner 幂等不重启（exit=0，err={"ok":false,"action":"ensure-runner","vpn":{"service":"WireGuardTunnel$polymarket-lab","serviceExists":true,"running":true,"addressUp":true,"address":"10.66.0.2"},"frontend":{"listening":false,"httpOk":false,"pid":null,"port":53862,"url":"http://localhost:53862"},"runner":{"reachable":true,"ok":true,"ready":true,"version":"synthetic-lsvc-test","syncedHours":0,"dataDir":null,"activeRunId":"run-synthetic-job","url":"http://127.0.0.1:53863","pid":"<REDACTED_PID_9>"},"server":{"reachable":true,"ok":true,"feedStatus":"connected","seriesSlug":"btc-up-or-down-5m","windowsKnown":125},"sync":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status.json"},"sync15":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-15m.json"},"syncAll":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-all.json"},"runtimes":{"python":{"kind":"python","path":"<REDACTED_RUNTIME_PATH>","executable":"<REDACTED_RUNTIME_PATH>","version":"3.13.16","source":"path:python.exe"},"bun":{"kind":"bun","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"1.5.0","source":"trusted-path"},"node":{"kind":"node","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"v26.15.1","source":"trusted-path"}},"logsDir":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\logs","checkedAt":1798786714760,"actionOk":true}）
+[3] stop 只停止本实例前端与本端口 Runner，不碰独立端口 Runner
+  ok   stop 动作成功退出且返回 actionOk=true（exit=0，err={"ok":false,"action":"stop","vpn":{"service":"WireGuardTunnel$polymarket-lab","serviceExists":true,"running":true,"addressUp":true,"address":"10.66.0.2"},"frontend":{"listening":false,"httpOk":false,"pid":null,"port":53973,"url":"http://localhost:53973"},"runner":{"reachable":false,"ok":false,"ready":false,"version":null,"syncedHours":null,"dataDir":null,"activeRunId":null,"url":"http://127.0.0.1:53974","pid":null},"server":{"reachable":false,"ok":false,"feedStatus":null,"seriesSlug":null,"windowsKnown":null},"sync":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status.json"},"sync15":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-15m.json"},"syncAll":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-all.json"},"runtimes":{"python":{"kind":"python","path":"<REDACTED_RUNTIME_PATH>","executable":"<REDACTED_RUNTIME_PATH>","version":"3.13.16","source":"path:python.exe"},"bun":{"kind":"bun","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"1.5.0","source":"trusted-path"},"node":{"kind":"node","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"v26.15.1","source":"trusted-path"}},"logsDir":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\logs","checkedAt":1798786727472,"actionOk":true}）
+  ok   stop 后目标前端与目标端口 Runner 均已停止
+  ok   stop 不跨端口误杀独立 Runner（旧实现误杀）
+[4] 显式全量 restart 保留 CLI 语义但不跨端口误杀；restart-runner 只重启 Runner
+  ok   CLI restart 仍同时重启前端与本端口 Runner（向后兼容；exit=0，err={"ok":true,"action":"restart","vpn":{"service":"WireGuardTunnel$polymarket-lab","serviceExists":true,"running":true,"addressUp":true,"address":"10.66.0.2"},"frontend":{"listening":true,"httpOk":true,"pid":"<REDACTED_PID_10>","port":54017,"url":"http://localhost:54017"},"runner":{"reachable":true,"ok":true,"ready":true,"version":"synthetic-lsvc-test","syncedHours":0,"dataDir":null,"activeRunId":"run-synthetic-job","url":"http://127.0.0.1:54018","pid":"<REDACTED_PID_11>"},"server":{"reachable":true,"ok":true,"feedStatus":"connected","seriesSlug":"btc-up-or-down-5m","windowsKnown":125},"sync":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status.json"},"sync15":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-15m.json"},"syncAll":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-all.json"},"runtimes":{"python":{"kind":"python","path":"<REDACTED_RUNTIME_PATH>","executable":"<REDACTED_RUNTIME_PATH>","version":"3.13.16","source":"path:python.exe"},"bun":{"kind":"bun","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"1.5.0","source":"trusted-path"},"node":{"kind":"node","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"v26.15.1","source":"trusted-path"}},"logsDir":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\logs","checkedAt":1798786741484,"actionOk":true}，aRun=33588/bRun=8736，aWeb=34936/bWeb=1732，stderr=）
+  ok   CLI restart 不再误杀独立端口 Runner
+  ok   restart-runner 重启了目标端口 Runner（新 PID；exit=0，err={"ok":true,"action":"restart-runner","vpn":{"service":"WireGuardTunnel$polymarket-lab","serviceExists":true,"running":true,"addressUp":true,"address":"10.66.0.2"},"frontend":{"listening":true,"httpOk":true,"pid":"<REDACTED_PID_10>","port":54017,"url":"http://localhost:54017"},"runner":{"reachable":true,"ok":true,"ready":true,"version":"synthetic-lsvc-test","syncedHours":0,"dataDir":null,"activeRunId":"run-synthetic-job","url":"http://127.0.0.1:54018","pid":"<REDACTED_PID_12>"},"server":{"reachable":true,"ok":true,"feedStatus":"connected","seriesSlug":"btc-up-or-down-5m","windowsKnown":125},"sync":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status.json"},"sync15":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-15m.json"},"syncAll":{"available":false,"statusFile":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\sync-status-all.json"},"runtimes":{"python":{"kind":"python","path":"<REDACTED_RUNTIME_PATH>","executable":"<REDACTED_RUNTIME_PATH>","version":"3.13.16","source":"path:python.exe"},"bun":{"kind":"bun","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"1.5.0","source":"trusted-path"},"node":{"kind":"node","path":"<REDACTED_TOOL_PATH>","executable":"<REDACTED_TOOL_PATH>","version":"v26.15.1","source":"trusted-path"}},"logsDir":"<REDACTED_TEMP_DIR>\\LocalAppData\\polymarket-lab\\logs","checkedAt":1798786749000,"actionOk":true}，aRun4b=31024/aRun4a=33588，stderr=）
+  ok   restart-runner 不重启前端、不影响独立端口 Runner
+[5] 外来进程占用前端端口时拒绝强杀
+  ok   外来进程未被误杀、仍占用原端口
+  ok   restart-frontend 返回非零退出并说明端口被占用/冲突
+  ok   外来端口冲突不影响本端口 Runner
+清理后测试端口残留监听数：0
+  ok   清理后本轮所有测试端口均无残留监听
+清理后本轮临时目录残留数：0
+  ok   正式 5173 端口监听状态未改变（测试前 PID=，后=）
+  ok   正式 8765 端口监听状态未改变（测试前 PID=，后=）
+  ok   WireGuard VPN 服务状态未改变
+  ok   录制同步计划任务 PolymarketLabSyncAll 未受影响
+
+local-services 测试汇总：38 pass / 0 fail
+✓ [15] 本机服务测试 PS7（pwsh -File scripts/tests/local-services.Tests.ps1） → 通过（1m18s）｜38 pass / 0 fail
+
+=== [16] Vite 门控测试（bun run scripts/tests/vite-local-action.test.ts） ===
+[1] /__local/action CSRF 门
+  ok   本机 UI 同源 POST 通过
+  ok   127.0.0.1 同源 + charset 后缀通过
+  ok   [::1] 同源通过
+  ok   跨站 Origin 被拒绝
+  ok   不同端口的同主机 Origin 被拒绝
+  ok   前缀相似的 Origin 被拒绝
+  ok   Sec-Fetch-Site: cross-site 被拒绝
+  ok   Sec-Fetch-Site: same-site 被拒绝
+  ok   Sec-Fetch-Site: same-origin 通过
+  ok   非 JSON Content-Type 被拒绝
+  ok   表单编码 Content-Type 被拒绝
+  ok   无 Origin 的本机脚本（带 JSON Content-Type）放行
+  ok   无 Origin 且无 JSON Content-Type 的请求被拒绝
+[2] 同步总状态口径（evaluateSync）
+  ok   新鲜且成功的同步 → 正常
+  ok   sync.ok=false → 总状态异常
+  ok   错误原因透传到 problems
+  ok   超过 75 分钟未运行 → problems
+  ok   lastSuccessAt 为空且有历史 → 明确告警
+  ok   已同步小时回退 → problems
+  ok   远端缺失 → problems
+  ok   远端为空（有历史）→ problems
+  ok   首次运行远端为空且无历史 → 不误报
+  ok   同步状态不可用 → problems
+
+[N] 本机离线诊断白名单与路径隔离（ADR-050）
+  ok   合法 sessionId 通过
+  ok   非法 sessionId 拒绝："../sh-1-2"
+  ok   非法 sessionId 拒绝："sh-1-2-3"
+  ok   非法 sessionId 拒绝："sh-1-2abc"
+  ok   非法 sessionId 拒绝："sh--2"
+  ok   非法 sessionId 拒绝："SH-1-2"
+  ok   非法 sessionId 拒绝："sh-1-2\n"
+  ok   非法 sessionId 拒绝：""
+  ok   非法 sessionId 拒绝：null
+  ok   非法 sessionId 拒绝：123
+  ok   固定动作 + sessionId 请求体通过
+  ok   非法请求体拒绝：{"action":"shadow-diagnostics","sessionId":"sh-1700000000001-001","cmd":"dir"}
+  ok   非法请求体拒绝：{"action":"shadow-diagnostics","sessionId":"sh-1700000000001-001","out":"D:\\evil.json"}
+  ok   非法请求体拒绝：{"action":"shell","sessionId":"sh-1700000000001-001"}
+  ok   非法请求体拒绝：{"sessionId":"sh-1700000000001-001"}
+  ok   非法请求体拒绝：{"action":"shadow-diagnostics","sessionId":"../../etc/passwd"}
+  ok   非法请求体拒绝：null
+  ok   非法请求体拒绝：["shadow-diagnostics"]
+  ok   严格 Origin：localhost:5173 通过
+  ok   严格 Origin：127.0.0.1:5173 通过
+  ok   严格 Origin：缺失 Origin 也拒绝
+  ok   严格 Origin：外部 Origin 拒绝
+  ok   列出本机已同步会话（实际 2）
+  ok   有效缓存会话 hasCache=true
+  ok   内部 sessionId 不匹配的缓存不计 hasCache
+  ok   按 sessionId 读到缓存诊断
+  ok   路径穿越 sessionId 返回 null
+  ok   sessionId 不一致缓存返回 null
+[N] /__local/action/sync-recordings 双周期状态与固定参数
+  ok   立即同步使用固定 shell:false 参数（实际 ["-NoProfile","-ExecutionPolicy","Bypass","-WindowStyle","Hidden","-File","C:\\fixed\\sync-recordings.ps1","-Timeframe","all","-Json"]）
+  ok   读取 5M 状态文件
+  ok   读取 15M 状态文件
+  ok   读取 ALL 汇总状态文件
+  ok   状态文件路径使用注入目录
+  ok   缺失状态文件时各周期 available=false
+[D2] 重启前端与 Runner 隔离契约
+  ok   导出 resolveLocalRunnerPort
+  ok   默认 Runner 端口为 8765
+  ok   PMLAB_RUNNER_PORT 可指定 Runner 端口
+  ok   非法 PMLAB_RUNNER_PORT 回退 8765
+  ok   导出 buildLocalScriptArgs
+  ok   runLocalScript 参数透传 -WebPort 与 -RunnerPort
+  ok   导出 buildDetachedRestartCommand
+  ok   detached 重启只执行 restart-frontend（不触发全量 restart）
+  ok   detached 命令对单引号正确转义
+  ok   导出 validateRestartRunnerBody
+  ok   空对象体合法且默认不确认中断
+  ok   confirmInterrupt=true 合法
+  ok   未知字段与非布尔 confirmInterrupt 被拒绝
+  ok   导出 shouldRequireRunnerRestartConfirmation
+  ok   仅 Runner 有 activeRunId 且未确认中断时要求二次确认
+  ok   自定义回环端口严格同源 POST 通过
+  ok   不同端口的跨源 Origin（Host 不一致）被拒绝
+  ok   scheme 不一致（https Origin 对 http Host）被拒绝
+[D6] 离线诊断 Python 解析优先级
+  ok   未配置时回退 PATH python 并标注 source=path:python
+  ok   兼容旧 PYTHON 环境变量并标注 source=env:PYTHON
+  ok   PMLAB_PYTHON 显式配置优先于 PYTHON（路径含空格原样保留）
+  ok   空白 PMLAB_PYTHON 视为未配置并回退 PYTHON
+
+vite local-action 验证：79 pass / 0 fail
+✓ [16] Vite 门控测试（bun run scripts/tests/vite-local-action.test.ts） → 通过（172ms）｜79 pass / 0 fail
+
+=== [17] 前端构建（bun run build） ===
+$ vite build --config web/vite.config.ts
+vite v8.4.5 building client environment for production...
+transforming...
+✓ 54 modules transformed.
+rendering chunks...
+computing gzip size...
+web/dist/index.html                   1.20 kB │ gzip:   0.73 kB
+web/dist/assets/index-boi5wZ_2.css  146.91 kB │ gzip:  22.60 kB
+web/dist/assets/index-ojXrD50w.js   490.24 kB │ gzip: 149.33 kB
+
+✓ built in 232ms
+✓ [17] 前端构建（bun run build） → 通过（683ms）
+
+汇总
+步骤  结果  耗时   说明
+----  ----  -----  --------------------------------------------
+1     通过  454ms
+2     通过  100ms
+3     通过  54ms
+4     通过  159ms
+5     通过  39ms
+6     通过  71ms   全部含测试 Zig 文件从 src/tests.zig 传递可达
+7     通过  668ms
+8     通过  681ms
+9     通过  89ms
+10    通过  4.5s
+11    通过  490ms
+12    通过  8.6s   135 pass / 0 fail
+13    通过  10.2s  135 pass / 0 fail
+14    通过  1m18s  38 pass / 0 fail
+15    通过  1m18s  38 pass / 0 fail
+16    通过  172ms  79 pass / 0 fail
+17    通过  683ms
+
+合计 17 步：通过 17 · 跳过 0 · 失败 0
+
+全部步骤通过（跳过的步骤见上表）。

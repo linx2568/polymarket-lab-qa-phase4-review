@@ -1,0 +1,6 @@
+PASS fixed terminal barrier: reader blocked between DB COMMIT and memory publish — before=running; reader blocked during post-COMMIT/pre-publish pause; after=done exactly once; no lock-order violation
+PASS fixed create barrier: reader blocked until DB row + live publish complete — create reader blocked during post-COMMIT/pre-publish pause; after release exactly one queued item (no duplicate)
+PASS buggy phase4 protocol detected as inconsistent — old protocol reproduced inconsistency (list status=running while DB committed=done and DB row excluded by live_id)
+PASS multithread repeated create/transition/list consistency (3 rounds) — round1: 48 jobs, final=48, reader_calls=63, events=144; round2: 48 jobs, final=48, reader_calls=48, events=144; round3: 48 jobs, final=48, reader_calls=45, events=144
+PASS reverse lock order JobManager._lock -> db_write_lock detected — JobManager._lock -> db_write_lock reverse order detected by harness
+SUMMARY: 5 pass / 0 fail

@@ -1,7 +1,7 @@
 # BTC 5M 第四阶段 D8 修复与 D4 设计修订报告
 
 - 报告日期：2027-01-01（UTC+8）
-- 项目仓库：`D:\dev\projects\polymarket-lab`
+- 项目仓库：`<LOCAL_REPO_ROOT>`
 - 分支：`qa/d8-review-remediation`（本地独立分支，**未 push、未部署**）
 - 基线：`3af80d9ef46c601b4b3dc2e7c06272278465a273`
 - D8 修复本地提交：**`ea28fb519a3c7da82f7566fc66b4fc0508818809`**（`fix(d8): 修复独立审查 R1-R8 并补齐合成测试`）
