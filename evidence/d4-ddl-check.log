@@ -1,0 +1,15 @@
+auto_vacuum before tables=2
+auto_vacuum after ddl=2
+journal_mode=wal
+valid done+saved insert=ok
+ok reject terminal status mutate: terminal job status is immutable
+ok reject state event update: job_state_events is append-only
+ok reject state event delete: job_state_events is append-only
+ok reject job_results update: job_results rows are immutable; delete via controlled tombstone flow
+ok reject cancelled non-partial with saved artifact: CHECK constraint failed: result_available = 0 OR
+         (status IN ('done', 'cancelled') AND (status = 'done' OR cancelled_partial = 1))
+ok reject job_results row for unknown/non-eligible run: job_results requires saved terminal result with done or partial cancelled
+done+corrupt status-preserving (resultAvailable=0,status=done)=ok
+tombstone prepared insert=ok
+tables=job_dataset_hours,job_results,job_state_events,jobs,meta,result_tombstones,runner_instances,schema_migrations,sqlite_sequence
+triggers=trg_job_results_immutable_update,trg_job_results_requires_terminal_partial_ok,trg_job_state_events_no_delete,trg_job_state_events_no_update,trg_jobs_running_not_deletable,trg_jobs_terminal_status_immutable

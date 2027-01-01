@@ -1,0 +1,25 @@
+test
++- run test stderr
+[default] (warn): [feed] 重锚回放不完整：asset=up-asset reason=pending_overflow droppedChanges=16 expectedSeq=522 gotSeq=538 result=incomplete retryInMs=1000
+[default] (warn): [feed] 重锚回放不完整：asset=up-asset reason=pending_overflow droppedChanges=7 expectedSeq=522 gotSeq=529 result=incomplete retryInMs=1000
+[default] (warn): [audit] 资产审计饥饿：asset=up-asset consecutiveDeferred=2 firstDeferredAt=100000 lastDeferReason=unstable_at_start retryInMs=2000
+[default] (warn): [audit] 资产审计饥饿：asset=up-asset consecutiveDeferred=5 firstDeferredAt=100000 lastDeferReason=version_changed retryInMs=8000
+[default] (warn): [audit] 资产审计饥饿：asset=a-5m-active consecutiveDeferred=5 firstDeferredAt=100000 lastDeferReason=unstable_at_start retryInMs=8000
+[default] (warn): [internal] test.unlocked 失败：OutOfMemory（累计 1 次，60s 内不重复告警）
+[default] (warn): [feed] 重锚回放不完整：asset=asset-5m-a reason=pending_overflow droppedChanges=3 expectedSeq=522 gotSeq=525 result=incomplete retryInMs=1000
+[default] (warn): [feed] 重锚回放不完整：asset=asset-15m-b reason=pending_overflow droppedChanges=4 expectedSeq=522 gotSeq=526 result=incomplete retryInMs=1000
+[default] (warn): [feed] 重锚回放不完整：asset=asset-5m-a reason=epoch_changed droppedChanges=0 expectedSeq=601 gotSeq=601 result=incomplete retryInMs=1000
+[default] (warn): [internal] resync.replay 失败：OutOfMemory（累计 1 次，60s 内不重复告警）
+[default] (warn): [feed] 重锚回放异常：asset=asset-r8 reason=replay_error droppedChanges=0 result=incomplete retryInMs=1000
+[default] (warn): [internal] resync.replay 失败：OutOfMemory（累计 1 次，60s 内不重复告警）
+[default] (warn): [feed] 重锚回放异常：asset=asset-r8 reason=replay_error droppedChanges=0 result=incomplete retryInMs=1000
+[default] (warn): [recording] 20261225T22/A_ref.bin.gz gzip 校验失败（ReadFailed），不补写清单
+failed command: ".\\.zig-cache\\o\\87a76881db36f63949395544e3577c6a\\test.exe" "--cache-dir=.\\.zig-cache" --seed=0x8eb38b9e --listen=-
+
+Build Summary: 5/5 steps succeeded; 248/248 tests passed
+test success
++- run test 248 pass (248 total) 5s MaxRSS:16M
+   +- compile test debug native success 21s MaxRSS:861M
+      +- run exe gen_build_info (build_options.zig) success 424ms
+         +- compile exe gen_build_info fast native cached 44ms MaxRSS:17M
+
